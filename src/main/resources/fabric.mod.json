@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "autokit",
+  "version": "1.0.0",
+  "name": "AutoKit",
+  "description": "Klawisz I: automatyczne /kit co 5 minut",
+  "environment": "client",
+  "entrypoints": { "client": ["pl.autokit.AutoKit"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.4", "fabric-api": "*", "java": ">=21" }
+}
