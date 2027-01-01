@@ -23,7 +23,6 @@ public class AutoKit implements ClientModInitializer {
     private static final long TIMEOUT_MS = 10_000;
     private static final int BEDROCK_SLOT = 31;
     private static final int CUBE_SLOT = 5;
-    private static final int CHEQUE_SLOT = 9;
     private static final int DELAY_TICKS = 10; // pół sekundy między kliknięciami
 
     private enum Step { IDLE, KITS, PREVIEW, TAKE_CUBE, TAKE_CHEQUE, CLOSE }
@@ -116,8 +115,10 @@ public class AutoKit implements ClientModInitializer {
                 }
             }
             case TAKE_CHEQUE -> {
-                if (size == 36 && !menu.getSlot(CHEQUE_SLOT).getItem().isEmpty()) {
-                    click(mc, menu, CHEQUE_SLOT, ClickType.QUICK_MOVE);
+                // czek szukamy po przedmiocie, bo serwer może przesuwać sloty
+                int cheque = findCheque(menu, size);
+                if (cheque >= 0) {
+                    click(mc, menu, cheque, ClickType.QUICK_MOVE);
                     next(Step.CLOSE);
                 }
             }
@@ -127,6 +128,17 @@ public class AutoKit implements ClientModInitializer {
             }
             default -> { }
         }
+    }
+
+    private int findCheque(AbstractContainerMenu menu, int size) {
+        if (size != 36) return -1;
+        for (int i = 0; i < size; i++) {
+            if (menu.getSlot(i).getItem().is(Items.PAPER)) return i;
+        }
+        for (int i = 0; i < size; i++) {
+            if (menu.getSlot(i).getItem().getHoverName().getString().toLowerCase().contains("czek")) return i;
+        }
+        return -1;
     }
 
     private int findClaimButton(AbstractContainerMenu menu, int size) {
